@@ -1,0 +1,31 @@
+[build]
+  publish = "public"
+  functions = "netlify/functions"
+
+# Redirect supaya URL /api/... yang dipakai di public/storage.js & public/app.js
+# tetap sama persis seperti versi Express — tidak perlu ubah kode frontend.
+
+[[redirects]]
+  from = "/api/storage-list"
+  to = "/.netlify/functions/storage-list"
+  status = 200
+
+[[redirects]]
+  from = "/api/storage"
+  to = "/.netlify/functions/storage"
+  status = 200
+
+[[redirects]]
+  from = "/api/export/hasil"
+  to = "/.netlify/functions/export-hasil"
+  status = 200
+
+[[redirects]]
+  from = "/api/export/pemilih"
+  to = "/.netlify/functions/export-pemilih"
+  status = 200
+
+[[redirects]]
+  from = "/api/import/pemilih"
+  to = "/.netlify/functions/import-pemilih"
+  status = 200

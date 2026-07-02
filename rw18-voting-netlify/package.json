@@ -1,0 +1,15 @@
+{
+  "name": "pemilihan-rw18-kenaruhan-netlify",
+  "version": "1.0.0",
+  "description": "Aplikasi pemungutan suara digital RW 18 Kenaruhan — versi Netlify Functions + Supabase.",
+  "scripts": {
+    "dev": "netlify dev"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.110.0",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "netlify-cli": "^17.0.0"
+  }
+}
