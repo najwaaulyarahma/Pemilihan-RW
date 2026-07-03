@@ -171,7 +171,6 @@ function confirmVoteModal(){
 
 async function castVote(cand){
   const code = state.currentVoter.code;
-  // guard: re-check not already voted (race protection)
   const existing = await getVotedRecord(code);
   if(existing){
     state.screen='login'; render();
@@ -336,7 +335,13 @@ function renderTabPemilih(body){
     <div style="height:22px"></div>
     <button class="btn btn-ghost" id="exportBtn">Salin Semua Kode ke Clipboard</button>
     <button class="btn btn-ghost" style="margin-top:10px;" id="exportExcelBtn">Unduh Daftar Pemilih (Excel)</button>
+
+    <div style="height:26px"></div>
+    <label style="color:var(--stamp);">Zona Berbahaya</label>
+    <button class="btn btn-danger" id="clearVotersBtn">Hapus Semua Data Pemilih</button>
+    <div class="small-note">Menghapus seluruh daftar pemilih beserta kode dan status "sudah memilih"-nya. Tidak menghapus tally hasil suara — reset itu terpisah lewat tab Pengaturan. Gunakan hanya untuk membersihkan data uji coba sebelum hari-H.</div>
   `;
+
   document.getElementById('addVotersBtn').onclick = async ()=>{
     const raw = document.getElementById('voterInput').value;
     const names = raw.split('\n').map(s=>s.trim()).filter(Boolean);
@@ -374,8 +379,6 @@ function renderTabPemilih(body){
     const btn = document.getElementById('importBtn');
     btn.disabled = true; btn.innerHTML = `<span class="spinner"></span>Mengunggah...`;
     try{
-      // Netlify Function tidak menerima multipart/form-data, jadi file
-      // dikonversi ke base64 dulu sebelum dikirim sebagai JSON.
       const fileBase64 = await new Promise((resolve, reject)=>{
         const reader = new FileReader();
         reader.onload = ()=> resolve(reader.result.split(',')[1]);
@@ -396,6 +399,25 @@ function renderTabPemilih(body){
     }catch(e){
       btn.disabled = false; btn.innerHTML = 'Tambahkan dari File Excel';
       msg.innerHTML = `<div class="error">${esc(e.message)}</div>`;
+    }
+  };
+  document.getElementById('clearVotersBtn').onclick = async ()=>{
+    if(!confirm(`Yakin hapus SEMUA ${state.voters.length} data pemilih beserta status "sudah memilih"-nya? Tindakan ini tidak dapat dibatalkan.`)) return;
+    const btn = document.getElementById('clearVotersBtn');
+    btn.disabled = true; btn.textContent = 'Menghapus...';
+    try{
+      let list;
+      try{ list = await window.storage.list(VOTED_PREFIX, true); }catch(e){ list = { keys: [] }; }
+      for(const k of (list.keys||[])){
+        try{ await window.storage.delete(k, true); }catch(e){}
+      }
+      state.voters = [];
+      await saveVoters();
+      await loadVoters();
+      renderTabPemilih(body);
+    }catch(e){
+      btn.disabled = false; btn.textContent = 'Hapus Semua Data Pemilih';
+      alert('Gagal menghapus: ' + e.message);
     }
   };
 }
