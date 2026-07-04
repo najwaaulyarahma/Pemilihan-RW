@@ -124,7 +124,7 @@ function renderBooth(){
   const list = document.getElementById('candList');
   list.innerHTML = cands.map(c=>`
     <div class="candidate" data-id="${c.id}">
-      <div class="avatar">${esc(c.name.trim()[0]||'?')}</div>
+      <div class="avatar">${c.foto ? `<img src="${c.foto}" alt="">` : esc(c.name.trim()[0]||'?')}</div>
       <div class="cand-body">
         <div class="cand-nomor">CALON NOMOR ${c.nomor}</div>
         <div class="cand-name">${esc(c.name)}</div>
@@ -171,6 +171,7 @@ function confirmVoteModal(){
 
 async function castVote(cand){
   const code = state.currentVoter.code;
+  // guard: re-check not already voted (race protection)
   const existing = await getVotedRecord(code);
   if(existing){
     state.screen='login'; render();
@@ -341,7 +342,6 @@ function renderTabPemilih(body){
     <button class="btn btn-danger" id="clearVotersBtn">Hapus Semua Data Pemilih</button>
     <div class="small-note">Menghapus seluruh daftar pemilih beserta kode dan status "sudah memilih"-nya. Tidak menghapus tally hasil suara — reset itu terpisah lewat tab Pengaturan. Gunakan hanya untuk membersihkan data uji coba sebelum hari-H.</div>
   `;
-
   document.getElementById('addVotersBtn').onclick = async ()=>{
     const raw = document.getElementById('voterInput').value;
     const names = raw.split('\n').map(s=>s.trim()).filter(Boolean);
@@ -379,6 +379,8 @@ function renderTabPemilih(body){
     const btn = document.getElementById('importBtn');
     btn.disabled = true; btn.innerHTML = `<span class="spinner"></span>Mengunggah...`;
     try{
+      // Netlify Function tidak menerima multipart/form-data, jadi file
+      // dikonversi ke base64 dulu sebelum dikirim sebagai JSON.
       const fileBase64 = await new Promise((resolve, reject)=>{
         const reader = new FileReader();
         reader.onload = ()=> resolve(reader.result.split(',')[1]);
@@ -422,6 +424,34 @@ function renderTabPemilih(body){
   };
 }
 
+// Ubah file gambar jadi base64 yang sudah dikompres/diperkecil, supaya
+// ukuran data tetap kecil saat disimpan (base64 gambar besar bisa berat).
+function resizeImageToBase64(file, maxWidth = 400, quality = 0.75){
+  return new Promise((resolve, reject)=>{
+    const reader = new FileReader();
+    reader.onload = (e)=>{
+      const img = new Image();
+      img.onload = ()=>{
+        const scale = Math.min(1, maxWidth / img.width);
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = ()=> reject(new Error('File bukan gambar yang valid'));
+      img.src = e.target.result;
+    };
+    reader.onerror = ()=> reject(new Error('Gagal membaca file'));
+    reader.readAsDataURL(file);
+  });
+}
+
+function renumberCandidates(){
+  state.config.candidates.forEach((c,i)=> c.nomor = i+1);
+}
+
 function renderTabPengaturan(body){
   const c = state.config;
   body.innerHTML = `
@@ -430,9 +460,11 @@ function renderTabPengaturan(body){
       ${c.votingOpen ? 'Tutup Pemungutan Suara' : 'Buka Pemungutan Suara'}
     </button>
 
-    <label>Data Calon</label>
+    <label>Data Calon (${c.candidates.length} calon)</label>
     <div id="candEdit"></div>
-    <button class="btn btn-ghost" id="saveCandBtn" style="margin-top:6px;">Simpan Data Calon</button>
+    <button class="btn btn-ghost" id="addCandBtn" style="margin-top:4px;">+ Tambah Calon</button>
+    <div style="height:10px"></div>
+    <button class="btn btn-gold" id="saveCandBtn">Simpan Data Calon</button>
     <div id="candMsg"></div>
 
     <div style="height:22px"></div>
@@ -447,14 +479,55 @@ function renderTabPengaturan(body){
     <button class="btn btn-danger" id="resetBtn">Reset Semua Data Pemilihan</button>
     <div class="small-note">Menghapus seluruh data suara masuk & tally. Daftar pemilih tidak terhapus. Gunakan hanya untuk uji coba sebelum hari-H.</div>
   `;
-  const candEdit = document.getElementById('candEdit');
-  candEdit.innerHTML = c.candidates.map((cd,i)=>`
-    <div style="border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px;background:#fff;">
-      <div style="font-size:11px;font-weight:700;color:var(--gold-deep);margin-bottom:6px;">CALON NOMOR ${cd.nomor}</div>
-      <input type="text" data-i="${i}" data-f="name" value="${esc(cd.name)}" placeholder="Nama calon" style="margin-bottom:8px;">
-      <textarea data-i="${i}" data-f="visi" style="min-height:60px;">${esc(cd.visi)}</textarea>
-    </div>
-  `).join('');
+
+  function renderCandEdit(){
+    const candEdit = document.getElementById('candEdit');
+    candEdit.innerHTML = c.candidates.map((cd,i)=>`
+      <div style="border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px;background:#fff;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <div style="font-size:11px;font-weight:700;color:var(--gold-deep);">CALON NOMOR ${cd.nomor}</div>
+          <button class="btn-remove-cand" data-remove="${i}" title="Hapus calon ini" style="border:none;background:none;color:var(--stamp);font-size:12px;cursor:pointer;text-decoration:underline;">Hapus Calon</button>
+        </div>
+        <img class="cand-photo-preview" data-preview="${i}" src="${cd.foto || ''}" style="${cd.foto ? '' : 'display:none;'}">
+        <input type="file" accept="image/*" data-photo="${i}" style="margin-bottom:8px;">
+        <input type="text" data-i="${i}" data-f="name" value="${esc(cd.name)}" placeholder="Nama calon" style="margin-bottom:8px;">
+        <textarea data-i="${i}" data-f="visi" style="min-height:60px;">${esc(cd.visi)}</textarea>
+      </div>
+    `).join('');
+
+    candEdit.querySelectorAll('[data-remove]').forEach(btn=>{
+      btn.onclick = ()=>{
+        const i = +btn.dataset.remove;
+        if(c.candidates.length <= 1){ alert('Minimal harus ada 1 calon.'); return; }
+        if(!confirm(`Hapus ${c.candidates[i].name || 'calon ini'} dari daftar? Perubahan baru tersimpan permanen setelah klik "Simpan Data Calon".`)) return;
+        c.candidates.splice(i,1);
+        renumberCandidates();
+        renderCandEdit();
+      };
+    });
+    candEdit.querySelectorAll('[data-photo]').forEach(input=>{
+      input.onchange = async ()=>{
+        const i = +input.dataset.photo;
+        const file = input.files[0];
+        if(!file) return;
+        try{
+          const base64 = await resizeImageToBase64(file);
+          c.candidates[i].foto = base64;
+          const preview = candEdit.querySelector(`[data-preview="${i}"]`);
+          preview.src = base64;
+          preview.style.display = 'block';
+        }catch(e){
+          alert('Gagal memproses foto: ' + e.message);
+        }
+      };
+    });
+  }
+  renderCandEdit();
+
+  document.getElementById('addCandBtn').onclick = ()=>{
+    c.candidates.push({ id: 'c'+Date.now(), nomor: c.candidates.length+1, name:'', visi:'', foto:'' });
+    renderCandEdit();
+  };
 
   document.getElementById('toggleVoting').onclick = async ()=>{
     state.config.votingOpen = !state.config.votingOpen;
@@ -462,12 +535,19 @@ function renderTabPengaturan(body){
     render();
   };
   document.getElementById('saveCandBtn').onclick = async ()=>{
-    candEdit.querySelectorAll('[data-i]').forEach(el=>{
+    document.getElementById('candEdit').querySelectorAll('[data-i]').forEach(el=>{
       const i = +el.dataset.i, f = el.dataset.f;
-      state.config.candidates[i][f] = el.value;
+      c.candidates[i][f] = el.value;
     });
+    const emptyNames = c.candidates.some(cd=>!cd.name.trim());
+    if(emptyNames){
+      document.getElementById('candMsg').innerHTML = `<div class="error">Semua calon harus diisi namanya sebelum disimpan.</div>`;
+      return;
+    }
+    renumberCandidates();
     await saveConfig();
-    document.getElementById('candMsg').innerHTML = `<div class="success-box">Data calon tersimpan.</div>`;
+    document.getElementById('candMsg').innerHTML = `<div class="success-box">Data calon tersimpan (${c.candidates.length} calon).</div>`;
+    renderCandEdit();
   };
   document.getElementById('savePassBtn').onclick = async ()=>{
     const np = document.getElementById('newPass').value.trim();
