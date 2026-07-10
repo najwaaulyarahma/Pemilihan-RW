@@ -128,7 +128,6 @@ function renderBooth(){
       <div class="cand-body">
         <div class="cand-nomor">CALON NOMOR ${c.nomor}</div>
         <div class="cand-name">${esc(c.name)}</div>
-        <div class="cand-visi">${esc(c.visi)}</div>
       </div>
       <div class="radio-dot"></div>
     </div>

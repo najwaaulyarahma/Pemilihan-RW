@@ -135,10 +135,12 @@ textarea{font-family:'Plus Jakarta Sans',sans-serif; font-size:14px; min-height:
 .candidate{
   border:1.5px solid var(--line);
   border-radius:var(--radius);
-  padding:18px;
+  padding:20px 16px;
   display:flex;
-  gap:14px;
-  align-items:flex-start;
+  flex-direction:column;
+  align-items:center;
+  text-align:center;
+  gap:10px;
   cursor:pointer;
   margin-bottom:12px;
   background:#fff;
@@ -151,12 +153,12 @@ textarea{font-family:'Plus Jakarta Sans',sans-serif; font-size:14px; min-height:
   box-shadow:0 0 0 1px var(--ink);
 }
 .avatar{
-  width:52px;height:52px;border-radius:50%;
+  width:140px;height:140px;border-radius:50%;
   background:var(--ink);
   color:#fff;
   display:flex;align-items:center;justify-content:center;
   font-family:'Fraunces',serif;
-  font-size:22px;font-weight:600;
+  font-size:48px;font-weight:600;
   flex-shrink:0;
   overflow:hidden;
 }
@@ -165,15 +167,15 @@ textarea{font-family:'Plus Jakarta Sans',sans-serif; font-size:14px; min-height:
   width:72px;height:72px;border-radius:50%;object-fit:cover;
   border:1.5px solid var(--line);display:block;margin-bottom:8px;background:#f2f0ea;
 }
-.cand-body{flex:1;}
+.cand-body{width:100%;}
 .cand-nomor{
   font-family:'JetBrains Mono',monospace;
   font-size:11px;color:var(--gold-deep);font-weight:700;letter-spacing:.05em;
 }
-.cand-name{font-family:'Fraunces',serif; font-weight:600; font-size:18px; margin:2px 0 4px;}
+.cand-name{font-family:'Fraunces',serif; font-weight:600; font-size:20px; margin:4px 0 0;}
 .cand-visi{font-size:13px;color:var(--ink-soft); line-height:1.4;}
 .radio-dot{
-  width:20px;height:20px;border-radius:50%;
+  width:22px;height:22px;border-radius:50%;
   border:2px solid var(--line);
   flex-shrink:0;
   display:flex;align-items:center;justify-content:center;
