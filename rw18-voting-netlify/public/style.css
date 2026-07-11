@@ -133,26 +133,25 @@ textarea{font-family:'Plus Jakarta Sans',sans-serif; font-size:14px; min-height:
 
 /* candidate cards */
 #candList{
-  display:grid;
-  grid-template-columns:repeat(4, 1fr);
-  gap:10px;
-}
-@media (max-width:560px){
-  #candList{grid-template-columns:repeat(2, 1fr);}
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+  margin-bottom:14px;
 }
 .candidate{
   border:1.5px solid var(--line);
   border-radius:var(--radius);
-  padding:14px 10px;
+  padding:16px 10px;
   display:flex;
   flex-direction:column;
   align-items:center;
   text-align:center;
   gap:8px;
   cursor:pointer;
-  margin-bottom:0;
   background:#fff;
   transition:border-color .15s, background .15s;
+  flex:1 1 140px;
+  min-width:140px;
 }
 .candidate:hover{border-color:var(--gold-deep);}
 .candidate.selected{
@@ -161,7 +160,7 @@ textarea{font-family:'Plus Jakarta Sans',sans-serif; font-size:14px; min-height:
   box-shadow:0 0 0 1px var(--ink);
 }
 .avatar{
-  width:100%;aspect-ratio:1/1;border-radius:10px;
+  width:100px;height:100px;border-radius:50%;
   background:var(--ink);
   color:#fff;
   display:flex;align-items:center;justify-content:center;
@@ -180,14 +179,13 @@ textarea{font-family:'Plus Jakarta Sans',sans-serif; font-size:14px; min-height:
   font-family:'JetBrains Mono',monospace;
   font-size:11px;color:var(--gold-deep);font-weight:700;letter-spacing:.05em;
 }
-.cand-name{font-family:'Fraunces',serif; font-weight:600; font-size:15px; margin:4px 0 0; line-height:1.2;}
+.cand-name{font-family:'Fraunces',serif; font-weight:600; font-size:16px; margin:4px 0 0; line-height:1.25;}
 .cand-visi{font-size:13px;color:var(--ink-soft); line-height:1.4;}
 .radio-dot{
-  width:22px;height:22px;border-radius:50%;
+  width:20px;height:20px;border-radius:50%;
   border:2px solid var(--line);
   flex-shrink:0;
   display:flex;align-items:center;justify-content:center;
-  margin-top:2px;
 }
 .candidate.selected .radio-dot{border-color:var(--ink);}
 .radio-dot::after{content:'';width:10px;height:10px;border-radius:50%;background:var(--ink);opacity:0;transition:opacity .15s;}

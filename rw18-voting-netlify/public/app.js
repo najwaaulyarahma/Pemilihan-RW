@@ -346,10 +346,6 @@ function renderTabPemilih(body){
     const names = raw.split('\n').map(s=>s.trim()).filter(Boolean);
     const msg = document.getElementById('pemilihMsg');
     if(!names.length){ msg.innerHTML = `<div class="error">Masukkan minimal satu nama.</div>`; return; }
-    if(state.voters.length + names.length > 300){
-      msg.innerHTML = `<div class="error">Total pemilih akan melebihi 300 (kapasitas maksimal sistem ini). Saat ini: ${state.voters.length}.</div>`;
-      return;
-    }
     let n = state.voters.length;
     names.forEach(name=>{
       n++;

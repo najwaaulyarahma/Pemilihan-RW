@@ -34,10 +34,6 @@ exports.handler = async (event) => {
       .from('kv_store').select('value').eq('key', 'rw18-voters').maybeSingle();
     const voters = existing ? JSON.parse(existing.value) : [];
 
-    if (voters.length + names.length > 300) {
-      return jsonResponse(400, { error: `Total pemilih akan melebihi 300 (kapasitas maksimal sistem ini). Saat ini: ${voters.length}.` });
-    }
-
     let n = voters.length;
     names.forEach(name => {
       n++;
