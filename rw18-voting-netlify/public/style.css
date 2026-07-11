@@ -134,14 +134,20 @@ textarea{font-family:'Plus Jakarta Sans',sans-serif; font-size:14px; min-height:
 /* candidate cards */
 #candList{
   display:flex;
-  flex-wrap:wrap;
-  gap:12px;
+  flex-wrap:nowrap;
+  overflow-x:auto;
+  gap:10px;
   margin-bottom:14px;
+  padding-bottom:6px;
+  -webkit-overflow-scrolling:touch;
+  scroll-snap-type:x proximity;
 }
+#candList::-webkit-scrollbar{height:6px;}
+#candList::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px;}
 .candidate{
   border:1.5px solid var(--line);
   border-radius:var(--radius);
-  padding:16px 10px;
+  padding:14px 8px;
   display:flex;
   flex-direction:column;
   align-items:center;
@@ -150,8 +156,9 @@ textarea{font-family:'Plus Jakarta Sans',sans-serif; font-size:14px; min-height:
   cursor:pointer;
   background:#fff;
   transition:border-color .15s, background .15s;
-  flex:1 1 140px;
-  min-width:140px;
+  flex:0 0 120px;
+  width:120px;
+  scroll-snap-align:start;
 }
 .candidate:hover{border-color:var(--gold-deep);}
 .candidate.selected{
@@ -160,12 +167,12 @@ textarea{font-family:'Plus Jakarta Sans',sans-serif; font-size:14px; min-height:
   box-shadow:0 0 0 1px var(--ink);
 }
 .avatar{
-  width:100px;height:100px;border-radius:50%;
+  width:88px;height:88px;border-radius:50%;
   background:var(--ink);
   color:#fff;
   display:flex;align-items:center;justify-content:center;
   font-family:'Fraunces',serif;
-  font-size:36px;font-weight:600;
+  font-size:32px;font-weight:600;
   flex-shrink:0;
   overflow:hidden;
 }
@@ -179,7 +186,7 @@ textarea{font-family:'Plus Jakarta Sans',sans-serif; font-size:14px; min-height:
   font-family:'JetBrains Mono',monospace;
   font-size:11px;color:var(--gold-deep);font-weight:700;letter-spacing:.05em;
 }
-.cand-name{font-family:'Fraunces',serif; font-weight:600; font-size:16px; margin:4px 0 0; line-height:1.25;}
+.cand-name{font-family:'Fraunces',serif; font-weight:600; font-size:14px; margin:4px 0 0; line-height:1.25; word-break:break-word;}
 .cand-visi{font-size:13px;color:var(--ink-soft); line-height:1.4;}
 .radio-dot{
   width:20px;height:20px;border-radius:50%;
